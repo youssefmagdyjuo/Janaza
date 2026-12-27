@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>جنازة | غير متصل بالإنترنت</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f7f6f2;
+        color: #1e2421;
+        font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+        padding: 24px;
+      }
+      .card {
+        max-width: 420px;
+        background: #ffffff;
+        border: 1px solid #e4e1d8;
+        border-radius: 20px;
+        padding: 28px;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(20, 20, 20, 0.06);
+      }
+      .badge {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 14px;
+        border-radius: 30px;
+        background: #1b4332;
+        border: 2px solid #c5a869;
+        color: #c5a869;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        color: #1b4332;
+      }
+      p {
+        margin: 0 0 18px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #5c6660;
+      }
+      button {
+        background: #1b4332;
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        min-height: 48px;
+        padding: 0 24px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="badge">☪</div>
+      <h1>جنازة | Janaza</h1>
+      <p>
+        أنت غير متصل بالإنترنت حالياً. يرجى إعادة الاتصال لعرض أحدث صلوات الجنازة، أو المحاولة مجدداً.
+        <br />
+        You are currently offline. Please reconnect to view live funeral prayers.
+      </p>
+      <button onclick="window.location.reload()">إعادة المحاولة / Retry</button>
+    </div>
+  </body>
+</html>

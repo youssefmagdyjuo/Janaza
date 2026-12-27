@@ -1,22 +1,15 @@
 {
-  "name": "ganaza",
+  "name": "janaza-pwa-monorepo",
   "version": "1.0.0",
-  "main": "index.ts",
-  "dependencies": {
-    "expo": "~58.1.5",
-    "expo-status-bar": "~58.0.6",
-    "react": "19.3.0",
-    "react-native": "0.88.2"
-  },
-  "devDependencies": {
-    "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
-  },
+  "private": true,
+  "description": "جنازة | Janaza — Full-stack installable Progressive Web App (React + Vite + Tailwind + Express + SQL/Prisma)",
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
-  },
-  "private": true
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "test:backend": "npm --prefix backend run test"
+  }
 }

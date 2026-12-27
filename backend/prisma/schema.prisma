@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Default: PostgreSQL (Render, Aiven PostgreSQL, Neon, Supabase)
+// For Aiven MySQL, switch provider to "mysql" and see backend/sql/schema.mysql.sql
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+}
+
+enum MosqueStatus {
+  VERIFIED
+  PENDING_MOSQUE
+}
+
+enum DeceasedType {
+  MALE
+  FEMALE
+  GENERAL
+}
+
+enum FuneralStatus {
+  PUBLISHED
+  DELETED
+}
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  displayName   String       @map("display_name")
+  passwordHash  String?      @map("password_hash")
+  googleId      String?      @unique @map("google_id")
+  avatarUrl     String?      @map("avatar_url")
+  role          UserRole     @default(USER)
+  provider      AuthProvider @default(EMAIL)
+  notifEnabled  Boolean      @default(true) @map("notif_enabled")
+  notifRadiusKm Int          @default(5) @map("notif_radius_km")
+  notifCityIds  Json         @default("[\"alexandria\"]") @map("notif_city_ids")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  mosques       Mosque[]
+  funerals      FuneralNotice[]
+  confirmations FuneralConfirmation[]
+  claims        FuneralClaim[]
+  reports       FuneralReport[]
+
+  @@map("users")
+}
+
+model Mosque {
+  id              String       @id @default(cuid())
+  nameAr          String       @map("name_ar")
+  nameEn          String       @map("name_en")
+  cityId          String       @map("city_id")
+  districtAr      String       @map("district_ar")
+  districtEn      String       @map("district_en")
+  addressAr       String       @map("address_ar")
+  addressEn       String       @map("address_en")
+  latitude        Float
+  longitude       Float
+  status          MosqueStatus @default(VERIFIED)
+  createdByUserId String?      @map("created_by_user_id")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  createdBy User?           @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  funerals  FuneralNotice[]
+
+  @@index([cityId, status])
+  @@map("mosques")
+}
+
+model Cemetery {
+  id        String @id @default(cuid())
+  nameAr    String @map("name_ar")
+  nameEn    String @map("name_en")
+  cityId    String @map("city_id")
+  addressAr String @map("address_ar")
+  addressEn String @map("address_en")
+  latitude  Float
+  longitude Float
+
+  @@index([cityId])
+  @@map("cemeteries")
+}
+
+model FuneralNotice {
+  id              String        @id @default(cuid())
+  isNameHidden    Boolean       @default(false) @map("is_name_hidden")
+  deceasedName    String?       @map("deceased_name")
+  deceasedType    DeceasedType  @default(MALE) @map("deceased_type")
+  cityId          String        @map("city_id")
+  deathDate       DateTime?     @map("death_date")
+  notes           String?       @db.VarChar(1000)
+  prayerTime      DateTime      @map("prayer_time")
+  prayerSlot      String        @default("custom") @map("prayer_slot")
+  mosqueId        String        @map("mosque_id")
+  burialTime      DateTime?     @map("burial_time")
+  cemeteryName    String?       @map("cemetery_name")
+  cemeteryLat     Float?        @map("cemetery_lat")
+  cemeteryLng     Float?        @map("cemetery_lng")
+  /// Private field strictly restricted to backend moderators/admins upon reports
+  infoSource      String        @map("info_source")
+  /// Automatically computed: burialTime + 2h if burial exists, else prayerTime + 3h
+  expiresAt       DateTime      @map("expires_at")
+  status          FuneralStatus @default(PUBLISHED)
+  createdByUserId String        @map("created_by_user_id")
+  deletedAt       DateTime?     @map("deleted_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  mosque        Mosque                @relation(fields: [mosqueId], references: [id], onDelete: Restrict)
+  createdBy     User                  @relation(fields: [createdByUserId], references: [id], onDelete: Cascade)
+  confirmations FuneralConfirmation[]
+  claims        FuneralClaim[]
+  reports       FuneralReport[]
+
+  @@index([cityId, status, expiresAt])
+  @@index([mosqueId, prayerTime])
+  @@index([createdByUserId, status])
+  @@map("funeral_notices")
+}
+
+model FuneralConfirmation {
+  id        String   @id @default(cuid())
+  funeralId String   @map("funeral_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  funeral FuneralNotice @relation(fields: [funeralId], references: [id], onDelete: Cascade)
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([funeralId, userId])
+  @@map("funeral_confirmations")
+}
+
+model FuneralClaim {
+  id           String   @id @default(cuid())
+  funeralId    String   @map("funeral_id")
+  userId       String   @map("user_id")
+  relationship String
+  note         String?  @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  funeral FuneralNotice @relation(fields: [funeralId], references: [id], onDelete: Cascade)
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([funeralId, userId])
+  @@map("funeral_claims")
+}
+
+model FuneralReport {
+  id               String   @id @default(cuid())
+  funeralId        String   @map("funeral_id")
+  reportedByUserId String   @map("reported_by_user_id")
+  reason           String
+  details          String?  @db.VarChar(500)
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  funeral    FuneralNotice @relation(fields: [funeralId], references: [id], onDelete: Cascade)
+  reportedBy User          @relation(fields: [reportedByUserId], references: [id], onDelete: Cascade)
+
+  @@unique([funeralId, reportedByUserId])
+  @@map("funeral_reports")
+}

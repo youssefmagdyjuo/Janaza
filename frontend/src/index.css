@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-primary: #1B4332;
+  --color-primary-light: #234E3D;
+  --color-primary-muted: #E8F0EC;
+  --color-accent: #B89B5E;
+  --color-accent-light: #C5A869;
+  --color-accent-soft: #F4EFE1;
+  --color-cream: #F7F6F2;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EFECE4;
+  --color-border: #E4E1D8;
+  --color-ink: #1E2421;
+  --color-slate-muted: #5C6660;
+  --color-funeral: #141414;
+  --color-danger: #A63A3A;
+  --color-warning: #9A6B16;
+  --font-sans: "Cairo", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: #F7F6F2;
+    color: #1E2421;
+    font-family: "Cairo", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Safe-area bottom clearance so no text or action button collides with bottom nav + floating '+' FAB */
+.pb-fab-safe {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-bottom {
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+}
+
+/* Calm custom Leaflet pin markers */
+.janaza-leaflet-icon {
+  background: transparent;
+  border: none;
+}
+
+.leaflet-container {
+  background: #F3F1EA;
+  font-family: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
+  z-index: 0;
+}
+
+/* Calm, respectful warm-neutral palette over OpenStreetMap tiles (zero API key needed) */
+.leaflet-tile-pane {
+  filter: saturate(0.55) sepia(0.1) brightness(1.03) contrast(0.94);
+}
+
+/* Hide scrollbars on horizontal filter chip bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
